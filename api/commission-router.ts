@@ -69,6 +69,14 @@ async function requireDraftAccess(
   return draft;
 }
 
+function buildCommissionReviewCode(commission: {
+  id: number;
+  createdAt: Date | string;
+}): string {
+  const year = new Date(commission.createdAt).getFullYear();
+  return `ECD-${year}-${String(commission.id).padStart(4, "0")}`;
+}
+
 export const commissionRouter = createRouter({
   list: authedQuery.query(({ ctx }) =>
     findCommissionsByUser(ctx.user.id),
@@ -183,8 +191,21 @@ export const commissionRouter = createRouter({
     }),
 
   workspaceById: publicQuery
-    .input(z.object({ id: z.number() }))
-    .query(async ({ input }) => {
+    .input(
+      z.object({
+        id: z.number(),
+        reviewCode: z.string().trim().min(1).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const providedCode = input.reviewCode?.trim();
+      if (!ctx.user && !providedCode) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "Authentication or a valid review code is required",
+        });
+      }
+
       const workspace = await getCommissionWorkspace(input.id);
       if (!workspace) {
         throw new TRPCError({
@@ -192,7 +213,31 @@ export const commissionRouter = createRouter({
           message: "Commission workspace not found",
         });
       }
-      return workspace;
+
+      const isOwnerOrAdmin = Boolean(
+        ctx.user &&
+          (workspace.commission.userId === ctx.user.id ||
+            ctx.user.role === "admin"),
+      );
+      const expectedCode = buildCommissionReviewCode(workspace.commission);
+      const hasValidReviewCode = Boolean(
+        providedCode &&
+          providedCode.toUpperCase() === expectedCode.toUpperCase(),
+      );
+
+      if (!isOwnerOrAdmin && !hasValidReviewCode) {
+        throw new TRPCError({
+          code: ctx.user ? "FORBIDDEN" : "UNAUTHORIZED",
+          message: "Access denied",
+        });
+      }
+
+      return isOwnerOrAdmin
+        ? workspace
+        : {
+            ...workspace,
+            messages: [],
+          };
     }),
 
   workspacesOverview: authedQuery.query(async ({ ctx }) => {

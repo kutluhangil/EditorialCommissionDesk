@@ -43,3 +43,5 @@ coverage/
 .data/
 .vercel
 .env*
+deploy/tunnel.env
+deploy/.env

@@ -203,9 +203,8 @@ export default function Home() {
     [calcQuote.midpointUsd],
   );
 
-  const sharedCommissionId = parseCommissionShareParam(
-    searchParams.get("share"),
-  );
+  const shareParam = searchParams.get("share")?.trim() || undefined;
+  const sharedCommissionId = parseCommissionShareParam(shareParam ?? null);
 
   useEffect(() => {
     if (location.hash) {
@@ -1706,6 +1705,7 @@ export default function Home() {
       {/* Read-Only Shared Guest Review Modal (?share=ECD-2026-0001) */}
       <CommissionWorkspaceModal
         commissionId={sharedCommissionId}
+        reviewCode={shareParam}
         initialTab="proofing"
         readOnlyGuest={true}
         onClose={closeShareModal}

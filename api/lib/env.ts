@@ -1,16 +1,35 @@
 import "dotenv/config";
+import crypto from "node:crypto";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() || "";
 const awsAccessKeyId = process.env.AWS_ACCESS_KEY_ID?.trim() || "";
 const awsSecretAccessKey = process.env.AWS_SECRET_ACCESS_KEY?.trim() || "";
 const s3Bucket = process.env.S3_BUCKET?.trim() || "";
+const isProduction = process.env.NODE_ENV === "production";
+const isTest = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+
+function resolveAppSecret(): string {
+  const configured = process.env.APP_SECRET?.trim();
+  if (configured) {
+    return configured;
+  }
+  if (isProduction) {
+    console.warn(
+      "[env] WARNING: APP_SECRET is not configured in production; using an ephemeral cryptographic fallback secret.",
+    );
+  }
+  return crypto.randomBytes(32).toString("hex");
+}
+
+const resolvedAppSecret = resolveAppSecret();
 
 export const env = {
   appId: process.env.APP_ID?.trim() || "editorial-commission-desk",
-  appSecret:
-    process.env.APP_SECRET?.trim() || "editorial-commission-desk-default-secret-2026",
-  isProduction: process.env.NODE_ENV === "production",
-  enableDemoSandbox: process.env.ENABLE_DEMO_SANDBOX !== "false",
+  appSecret: resolvedAppSecret,
+  isProduction,
+  enableDemoSandbox:
+    process.env.ENABLE_DEMO_SANDBOX === "true" ||
+    (isTest && process.env.ENABLE_DEMO_SANDBOX !== "false"),
   databaseUrl,
   hasDatabase: Boolean(databaseUrl),
   kimiAuthUrl: process.env.KIMI_AUTH_URL?.trim() || "",

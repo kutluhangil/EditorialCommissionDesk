@@ -232,9 +232,15 @@ describe("Editorial Commission Desk tRPC workflows", () => {
       user: adminUser,
     });
 
-    // Public/guest read-only share review access works without session
-    const guestWorkspace = await publicCaller.commission.workspaceById({ id: 3 });
+    // Public/guest read-only share review access requires a valid reviewCode without session
+    const commission3 = await clientCaller.commission.byId({ id: 3 });
+    const reviewCode3 = `ECD-${new Date(commission3!.createdAt).getFullYear()}-0003`;
+    const guestWorkspace = await publicCaller.commission.workspaceById({
+      id: 3,
+      reviewCode: reviewCode3,
+    });
     expect(guestWorkspace.commission.id).toBe(3);
+    expect(guestWorkspace.messages).toEqual([]);
     expect(guestWorkspace.deliverables.length).toBeGreaterThanOrEqual(3);
     const lockedDeliverable = guestWorkspace.deliverables.find(
       (d) => d.stage === "final_press",
@@ -419,5 +425,85 @@ describe("Editorial Commission Desk tRPC workflows", () => {
     });
     expect(cleanPng.mode).toBe("inline");
     expect(cleanPng.publicUrl).toContain("data:image/png;base64,");
+  });
+
+  it("enforces workspaceById authorization for anonymous, cross-user, reviewCode, owner, and admin access", async () => {
+    const publicCaller = appRouter.createCaller({
+      req: new Request("http://localhost:3000/api/trpc", {
+        headers: { host: "localhost:3000" },
+      }),
+      resHeaders: new Headers(),
+    });
+
+    const ownerUser = await publicCaller.auth.demoLogin({ role: "user" });
+    const otherUser = await publicCaller.auth.demoLogin({
+      role: "user",
+      name: "Unauthorized Reviewer",
+      email: "unauthorized@press.com",
+    });
+    const adminUser = await publicCaller.auth.demoLogin({ role: "admin" });
+
+    const ownerCaller = appRouter.createCaller({
+      req: new Request("http://localhost:3000/api/trpc"),
+      resHeaders: new Headers(),
+      user: ownerUser,
+    });
+    const otherCaller = appRouter.createCaller({
+      req: new Request("http://localhost:3000/api/trpc"),
+      resHeaders: new Headers(),
+      user: otherUser,
+    });
+    const adminCaller = appRouter.createCaller({
+      req: new Request("http://localhost:3000/api/trpc"),
+      resHeaders: new Headers(),
+      user: adminUser,
+    });
+
+    const commission1 = await ownerCaller.commission.byId({ id: 1 });
+    const validReviewCode = `ECD-${new Date(commission1!.createdAt).getFullYear()}-0001`;
+
+    // Unauthenticated without reviewCode is rejected
+    await expect(
+      publicCaller.commission.workspaceById({ id: 1 }),
+    ).rejects.toThrow(/Authentication or a valid review code is required/);
+
+    // Unauthenticated with wrong reviewCode is rejected
+    await expect(
+      publicCaller.commission.workspaceById({
+        id: 1,
+        reviewCode: "ECD-2026-9999",
+      }),
+    ).rejects.toThrow(/Access denied/);
+
+    // Cross-user without reviewCode is rejected (IDOR guard)
+    await expect(
+      otherCaller.commission.workspaceById({ id: 1 }),
+    ).rejects.toThrow(/Access denied/);
+
+    // Cross-user with wrong reviewCode is rejected
+    await expect(
+      otherCaller.commission.workspaceById({
+        id: 1,
+        reviewCode: "WRONG-CODE",
+      }),
+    ).rejects.toThrow(/Access denied/);
+
+    // Unauthenticated with valid reviewCode gets read-only workspace with messages redacted
+    const guestWs = await publicCaller.commission.workspaceById({
+      id: 1,
+      reviewCode: validReviewCode.toLowerCase(),
+    });
+    expect(guestWs.commission.id).toBe(1);
+    expect(guestWs.messages).toEqual([]);
+    expect(guestWs.deliverables.length).toBeGreaterThan(0);
+
+    // Owner and studio admin get full workspace including messages without needing reviewCode
+    const ownerWs = await ownerCaller.commission.workspaceById({ id: 1 });
+    expect(ownerWs.commission.id).toBe(1);
+    expect(ownerWs.messages.length).toBeGreaterThan(0);
+
+    const adminWs = await adminCaller.commission.workspaceById({ id: 1 });
+    expect(adminWs.commission.id).toBe(1);
+    expect(adminWs.messages.length).toBeGreaterThan(0);
   });
 });

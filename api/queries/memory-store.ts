@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type {
   Commission,
@@ -38,9 +39,12 @@ interface MemoryStoreState {
   };
 }
 
-const STORE_DIR = process.env.VERCEL
-  ? path.join("/tmp", ".data")
-  : path.resolve(process.cwd(), ".data");
+const configuredDataDir = process.env.DATA_DIR?.trim();
+const STORE_DIR = configuredDataDir
+  ? path.resolve(configuredDataDir)
+  : process.env.VERCEL
+    ? path.join(os.tmpdir(), ".data")
+    : path.resolve(process.cwd(), ".data");
 const STORE_FILE = path.join(STORE_DIR, "store.json");
 const DISK_PERSIST_ENABLED = !process.env.VITEST;
 

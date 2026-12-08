@@ -293,8 +293,8 @@ var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports, module) {
     var fs3 = __require("fs");
     var path3 = __require("path");
-    var os = __require("os");
-    var crypto4 = __require("crypto");
+    var os2 = __require("os");
+    var crypto5 = __require("crypto");
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
       "\u25C8 secrets for agents [www.dotenvx.com]",
@@ -439,7 +439,7 @@ var require_main = __commonJS({
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path3.join(os.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path3.join(os2.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = parseBoolean2(process.env.DOTENV_CONFIG_DEBUG || options && options.debug);
@@ -538,7 +538,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto4.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto5.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error49) {
@@ -12644,9 +12644,9 @@ var require_binlog_dump = __commonJS({
 var require_auth_41 = __commonJS({
   "node_modules/mysql2/lib/auth_41.js"(exports) {
     "use strict";
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     function sha1(msg, msg1, msg2) {
-      const hash2 = crypto4.createHash("sha1");
+      const hash2 = crypto5.createHash("sha1");
       hash2.update(msg);
       if (msg1) {
         hash2.update(msg1);
@@ -14522,7 +14522,7 @@ var require_sha256_password = __commonJS({
   "node_modules/mysql2/lib/auth_plugins/sha256_password.js"(exports, module) {
     "use strict";
     var PLUGIN_NAME = "sha256_password";
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     var { xorRotating } = require_auth_41();
     var Tls = __require("tls");
     var REQUEST_SERVER_KEY_PACKET = Buffer.from([1]);
@@ -14531,7 +14531,7 @@ var require_sha256_password = __commonJS({
     var STATE_FINAL = -1;
     function encrypt(password, scramble, key) {
       const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
-      return crypto4.publicEncrypt(
+      return crypto5.publicEncrypt(
         {
           key,
           oaepHash: "sha1"
@@ -14583,7 +14583,7 @@ var require_caching_sha2_password = __commonJS({
   "node_modules/mysql2/lib/auth_plugins/caching_sha2_password.js"(exports, module) {
     "use strict";
     var PLUGIN_NAME = "caching_sha2_password";
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     var { xor: xor2, xorRotating } = require_auth_41();
     var REQUEST_SERVER_KEY_PACKET = Buffer.from([2]);
     var FAST_AUTH_SUCCESS_PACKET = Buffer.from([3]);
@@ -14593,7 +14593,7 @@ var require_caching_sha2_password = __commonJS({
     var STATE_WAIT_SERVER_KEY = 2;
     var STATE_FINAL = -1;
     function sha256(msg) {
-      const hash2 = crypto4.createHash("sha256");
+      const hash2 = crypto5.createHash("sha256");
       hash2.update(msg);
       return hash2.digest();
     }
@@ -14608,11 +14608,11 @@ var require_caching_sha2_password = __commonJS({
     }
     function encrypt(password, scramble, key) {
       const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
-      return crypto4.publicEncrypt(
+      return crypto5.publicEncrypt(
         {
           key,
           oaepHash: "sha1",
-          padding: crypto4.constants.RSA_PKCS1_OAEP_PADDING
+          padding: crypto5.constants.RSA_PKCS1_OAEP_PADDING
         },
         stage1
       );
@@ -47567,7 +47567,7 @@ var require_dist_cjs52 = __commonJS({
     var utilBufferFrom = require_dist_cjs7();
     var utilUtf8 = require_dist_cjs8();
     var buffer = __require("buffer");
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     var Hash5 = class {
       algorithmIdentifier;
       secret;
@@ -47584,7 +47584,7 @@ var require_dist_cjs52 = __commonJS({
         return Promise.resolve(this.hash.digest());
       }
       reset() {
-        this.hash = this.secret ? crypto4.createHmac(this.algorithmIdentifier, castSourceData(this.secret)) : crypto4.createHash(this.algorithmIdentifier);
+        this.hash = this.secret ? crypto5.createHmac(this.algorithmIdentifier, castSourceData(this.secret)) : crypto5.createHash(this.algorithmIdentifier);
       }
     };
     function castSourceData(toCast, encoding) {
@@ -56049,7 +56049,7 @@ import { createServer as createServerHTTP } from "http";
 import { Http2ServerRequest as Http2ServerRequest2, constants as h2constants } from "http2";
 import { Http2ServerRequest } from "http2";
 import { Readable } from "stream";
-import crypto3 from "crypto";
+import crypto4 from "crypto";
 async function readWithoutBlocking(readPromise) {
   return Promise.race([readPromise, Promise.resolve().then(() => Promise.resolve(void 0))]);
 }
@@ -56391,7 +56391,7 @@ var init_dist = __esm({
     };
     X_ALREADY_SENT = "x-hono-already-sent";
     if (typeof global.crypto === "undefined") {
-      global.crypto = crypto3;
+      global.crypto = crypto4;
     }
     outgoingEnded = /* @__PURE__ */ Symbol("outgoingEnded");
     incomingDraining = /* @__PURE__ */ Symbol("incomingDraining");
@@ -75530,15 +75530,31 @@ var initTRPC = new TRPCBuilder();
 })();
 
 // api/lib/env.ts
+import crypto2 from "node:crypto";
 var databaseUrl = process.env.DATABASE_URL?.trim() || "";
 var awsAccessKeyId = process.env.AWS_ACCESS_KEY_ID?.trim() || "";
 var awsSecretAccessKey = process.env.AWS_SECRET_ACCESS_KEY?.trim() || "";
 var s3Bucket = process.env.S3_BUCKET?.trim() || "";
+var isProduction = process.env.NODE_ENV === "production";
+var isTest = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+function resolveAppSecret() {
+  const configured = process.env.APP_SECRET?.trim();
+  if (configured) {
+    return configured;
+  }
+  if (isProduction) {
+    console.warn(
+      "[env] WARNING: APP_SECRET is not configured in production; using an ephemeral cryptographic fallback secret."
+    );
+  }
+  return crypto2.randomBytes(32).toString("hex");
+}
+var resolvedAppSecret = resolveAppSecret();
 var env = {
   appId: process.env.APP_ID?.trim() || "editorial-commission-desk",
-  appSecret: process.env.APP_SECRET?.trim() || "editorial-commission-desk-default-secret-2026",
-  isProduction: process.env.NODE_ENV === "production",
-  enableDemoSandbox: process.env.ENABLE_DEMO_SANDBOX !== "false",
+  appSecret: resolvedAppSecret,
+  isProduction,
+  enableDemoSandbox: process.env.ENABLE_DEMO_SANDBOX === "true" || isTest && process.env.ENABLE_DEMO_SANDBOX !== "false",
   databaseUrl,
   hasDatabase: Boolean(databaseUrl),
   kimiAuthUrl: process.env.KIMI_AUTH_URL?.trim() || "",
@@ -83721,8 +83737,10 @@ async function withFallback(dbFn, memFn) {
 
 // api/queries/memory-store.ts
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-var STORE_DIR = process.env.VERCEL ? path.join("/tmp", ".data") : path.resolve(process.cwd(), ".data");
+var configuredDataDir = process.env.DATA_DIR?.trim();
+var STORE_DIR = configuredDataDir ? path.resolve(configuredDataDir) : process.env.VERCEL ? path.join(os.tmpdir(), ".data") : path.resolve(process.cwd(), ".data");
 var STORE_FILE = path.join(STORE_DIR, "store.json");
 var DISK_PERSIST_ENABLED = !process.env.VITEST;
 var BUDGET_TIER_MIDPOINTS = {
@@ -85969,6 +85987,10 @@ async function requireDraftAccess(user, draftId) {
   }
   return draft;
 }
+function buildCommissionReviewCode(commission) {
+  const year4 = new Date(commission.createdAt).getFullYear();
+  return `ECD-${year4}-${String(commission.id).padStart(4, "0")}`;
+}
 var commissionRouter = createRouter({
   list: authedQuery.query(
     ({ ctx }) => findCommissionsByUser(ctx.user.id)
@@ -86062,7 +86084,19 @@ var commissionRouter = createRouter({
     });
     return updated;
   }),
-  workspaceById: publicQuery.input(external_exports.object({ id: external_exports.number() })).query(async ({ input }) => {
+  workspaceById: publicQuery.input(
+    external_exports.object({
+      id: external_exports.number(),
+      reviewCode: external_exports.string().trim().min(1).optional()
+    })
+  ).query(async ({ ctx, input }) => {
+    const providedCode = input.reviewCode?.trim();
+    if (!ctx.user && !providedCode) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "Authentication or a valid review code is required"
+      });
+    }
     const workspace = await getCommissionWorkspace(input.id);
     if (!workspace) {
       throw new TRPCError({
@@ -86070,7 +86104,23 @@ var commissionRouter = createRouter({
         message: "Commission workspace not found"
       });
     }
-    return workspace;
+    const isOwnerOrAdmin = Boolean(
+      ctx.user && (workspace.commission.userId === ctx.user.id || ctx.user.role === "admin")
+    );
+    const expectedCode = buildCommissionReviewCode(workspace.commission);
+    const hasValidReviewCode = Boolean(
+      providedCode && providedCode.toUpperCase() === expectedCode.toUpperCase()
+    );
+    if (!isOwnerOrAdmin && !hasValidReviewCode) {
+      throw new TRPCError({
+        code: ctx.user ? "FORBIDDEN" : "UNAUTHORIZED",
+        message: "Access denied"
+      });
+    }
+    return isOwnerOrAdmin ? workspace : {
+      ...workspace,
+      messages: []
+    };
   }),
   workspacesOverview: authedQuery.query(async ({ ctx }) => {
     const list2 = ctx.user.role === "admin" ? await findAllCommissions() : await findCommissionsByUser(ctx.user.id);
@@ -86293,7 +86343,7 @@ var import_client_s3 = __toESM(require_dist_cjs71(), 1);
 var import_s3_request_presigner = __toESM(require_dist_cjs73(), 1);
 
 // node_modules/nanoid/index.js
-import { webcrypto as crypto2 } from "node:crypto";
+import { webcrypto as crypto3 } from "node:crypto";
 
 // node_modules/nanoid/url-alphabet/index.js
 var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
@@ -86305,10 +86355,10 @@ var poolOffset;
 function fillPool(bytes) {
   if (!pool || pool.length < bytes) {
     pool = Buffer.allocUnsafe(bytes * POOL_SIZE_MULTIPLIER);
-    crypto2.getRandomValues(pool);
+    crypto3.getRandomValues(pool);
     poolOffset = 0;
   } else if (poolOffset + bytes > pool.length) {
-    crypto2.getRandomValues(pool);
+    crypto3.getRandomValues(pool);
     poolOffset = 0;
   }
   poolOffset += bytes;

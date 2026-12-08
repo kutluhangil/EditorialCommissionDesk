@@ -43,6 +43,7 @@ export type WorkspaceTab = "proofing" | "vault" | "billing" | "audit";
 
 interface CommissionWorkspaceModalProps {
   commissionId: number | null;
+  reviewCode?: string;
   initialTab?: WorkspaceTab;
   readOnlyGuest?: boolean;
   onClose: () => void;
@@ -94,11 +95,13 @@ const QUICK_PROOF_PRESETS: ReadonlyArray<{
 
 function WorkspaceInner({
   commissionId,
+  reviewCode,
   initialTab,
   readOnlyGuest,
   onClose,
 }: {
   commissionId: number;
+  reviewCode?: string;
   initialTab: WorkspaceTab;
   readOnlyGuest: boolean;
   onClose: () => void;
@@ -143,12 +146,15 @@ function WorkspaceInner({
     isLoading,
     error,
   } = trpc.commission.workspaceById.useQuery(
-    { id: commissionId },
+    { id: commissionId, ...(reviewCode ? { reviewCode } : {}) },
     { enabled: commissionId > 0 },
   );
 
   const invalidateWorkspace = async () => {
-    await utils.commission.workspaceById.invalidate({ id: commissionId });
+    await utils.commission.workspaceById.invalidate({
+      id: commissionId,
+      ...(reviewCode ? { reviewCode } : {}),
+    });
     await utils.commission.workspacesOverview.invalidate();
     await utils.commission.list.invalidate();
     await utils.commission.listAll.invalidate();
@@ -1183,6 +1189,7 @@ function WorkspaceInner({
 
 export function CommissionWorkspaceModal({
   commissionId,
+  reviewCode,
   initialTab = "proofing",
   readOnlyGuest = false,
   onClose,
@@ -1203,8 +1210,9 @@ export function CommissionWorkspaceModal({
         </DialogTitle>
         {commissionId !== null && (
           <WorkspaceInner
-            key={`${commissionId}-${initialTab}-${String(readOnlyGuest)}`}
+            key={`${commissionId}-${reviewCode ?? ""}-${initialTab}-${String(readOnlyGuest)}`}
             commissionId={commissionId}
+            reviewCode={reviewCode}
             initialTab={initialTab}
             readOnlyGuest={readOnlyGuest}
             onClose={onClose}

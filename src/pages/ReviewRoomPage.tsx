@@ -38,13 +38,14 @@ const SAMPLE_REVIEW_CODES = [
 export default function ReviewRoomPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
+  const reviewCode = code?.trim() || undefined;
   const commissionId = parseCommissionShareParam(code ?? null);
   const [selectedDeliverableIndex, setSelectedDeliverableIndex] = useState(0);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const workspaceQuery = trpc.commission.workspaceById.useQuery(
-    { id: commissionId ?? 0 },
-    { enabled: Boolean(commissionId), retry: false },
+    { id: commissionId ?? 0, ...(reviewCode ? { reviewCode } : {}) },
+    { enabled: Boolean(commissionId && reviewCode), retry: false },
   );
 
   const workspace = workspaceQuery.data;
